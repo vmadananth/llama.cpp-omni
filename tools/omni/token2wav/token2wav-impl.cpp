@@ -9676,6 +9676,19 @@ bool flowGGUFModelRunner::fold_estimator_cache_5d_to_4d(
     }
     return true;
 }
+int flowGGUFModelRunner::cache_timesteps(const flowStreamCacheHost & cache_host) const {
+    const auto estimator = loader_.estimator();
+    if (!estimator || estimator->depth() <= 0 || cache_host.estimator_cnn_ne.size() != 4 ||
+        cache_host.estimator_att_ne.size() != 4) {
+        return 0;
+    }
+    const int64_t depth = estimator->depth();
+    const int64_t slots = (int64_t) cache_host.estimator_cnn_ne[2];
+    if (slots <= 0 || slots % depth != 0 || (int64_t) cache_host.estimator_att_ne[2] != slots * estimator->num_heads()) {
+        return 0;
+    }
+    return (int) (slots / depth);
+}
 bool flowGGUFModelRunner::init_from_host_caches(const flowStreamCacheHost & cache_host,
                                                 const float *               spk_bc,
                                                 int64_t                     B,
@@ -10345,6 +10358,14 @@ bool Token2Mel::start_stream_with_prompt_cache_gguf(const std::string & prompt_c
         return false;
     }
 
+    if (config_.steps_from_cache) {
+        const int cache_steps = runner_.cache_timesteps(cache_host);
+        if (cache_steps > 0 && cache_steps != config_.n_timesteps) {
+            std::fprintf(stderr, "Token2Wav: prompt cache was built for %d DiT steps; using %d instead of %d\n",
+                         cache_steps, cache_steps, config_.n_timesteps);
+            config_.n_timesteps = cache_steps;
+        }
+    }
     cache_host.n_timesteps = config_.n_timesteps;
     spk_bc_      = spk_bc;
 

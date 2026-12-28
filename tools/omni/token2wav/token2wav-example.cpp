@@ -135,6 +135,7 @@ int main() {
             if (end != step_override.size() || config.n_timesteps <= 0) {
                 throw std::invalid_argument("step count must be positive");
             }
+            config.steps_from_cache = false;
         } catch (const std::exception &) {
             std::fprintf(stderr, "invalid OMNI_T2W_N_TIMESTEPS: %s\n", step_override.c_str());
             return 2;

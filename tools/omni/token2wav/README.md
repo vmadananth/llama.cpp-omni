@@ -43,11 +43,11 @@ audio tokens + speaker + prompt cache
 | 配置 | O45 | O5 |
 | --- | --- | --- |
 | Python 参考默认 DiT 步数 | 10 | 10 |
-| `T2WConfig::deployment_defaults(version)` | 5 步 | 10 步 |
+| `T2WConfig::deployment_defaults(version)` | 5 步，按 prompt cache 自动调整 | 5 步，按 prompt cache 自动调整 |
 | 默认 temperature | 1.0 | 1.0 |
 | 声码器文件 | `hifigan2.gguf` | `causal_hift.gguf` |
 
-`T2WConfig{}` 使用参考默认值；部署入口 `omni_init` 和独立示例使用 `deployment_defaults`。需要调整步数时，在初始化前修改 `config.n_timesteps`，并准备对应步数的 prompt cache。
+`T2WConfig{}` 使用参考默认值；部署入口 `omni_init` 和独立示例使用 `deployment_defaults`。`deployment_defaults` 设置 `steps_from_cache = true`：加载 prompt cache 时按其 packed slots 推出 DiT 步数（例如 `convert_o5_t2w.py` 默认生成的 10 步 cache 按 10 步运行）。显式指定步数（`omni_init` 的 `token2wav_steps`、示例的 `OMNI_T2W_N_TIMESTEPS`）时关闭自动调整，此时需要准备对应步数的 prompt cache。
 
 模型目录包含：
 

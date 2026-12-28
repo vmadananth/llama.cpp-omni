@@ -1753,6 +1753,8 @@ class flowGGUFModelRunner {
                                const float *               spk_bc,
                                int64_t                     B,
                                const T2WConfig &           config);
+    // DiT step count a prompt cache was built with, from its packed estimator slots; 0 if unknown.
+    int cache_timesteps(const flowStreamCacheHost & cache_host) const;
 
     // ============== ANE 路径专用：encoder-only inference ==============
     // 与 inference_chunk 共享 conformer cache（cache_in/out 中只用 conformer 部分），

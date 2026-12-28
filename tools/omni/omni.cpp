@@ -6539,7 +6539,10 @@ struct omni_context * omni_init(struct common_params * params, int media_type, b
             gguf_root_dir = gguf_root_dir.substr(0, last_slash);
         }
         ctx_omni->token2wav_model_dir = token2wav_dir.empty() ? gguf_root_dir + "/token2wav-gguf" : token2wav_dir;
-        if (token2wav_steps > 0) ctx_omni->t2w_config.n_timesteps = token2wav_steps;
+        if (token2wav_steps > 0) {
+            ctx_omni->t2w_config.n_timesteps = token2wav_steps;
+            ctx_omni->t2w_config.steps_from_cache = false;
+        }
         
         std::string encoder_test = ctx_omni->token2wav_model_dir + "/encoder.gguf";
         {
